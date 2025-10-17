@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #6a11cb 0%, #6a11cb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #6a11cb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #6a11cb;
+            outline: none;
+        }
+
+        .btn {
+            background-color: #6a11cb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #fff;
+            color: #6a11cb;
+        }
+
+        .message {
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        .success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .toggle-form {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+        }
+
+        .toggle-form a {
+            color: #6a11cb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+
+        /* Welcome Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.5s;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal h2 {
+            color: #b70ff9;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .modal p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .modal-btn {
+            background-color: #b70ff9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .modal-btn:hover {
+            background-color: #b70ff9;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+
+</head>
+
+<body>
+
+        <!-- Welcome Modal -->
+
+        <div id="welcome-modal" class="modal-overlay">
+            <div class="modal">
+                <h2>Welcome to Our Website!</h2>
+                <p>To access our content, you'll need to create an account first. Once you've created an account, you
+                    can sign in to access the main page.</p>
+                <button id="get-started-btn" class="modal-btn">Get Started</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="header">
+                <h1>Welcome</h1>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form" class="form-container">
+                <h2 style="text-align: center; margin-top: 0; color: #333;">Sign In</h2>
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password">
+                </div>
+                <button id="login-btn" class="btn">Sign In</button>
+                <div id="login-message" class="message"></div>
+
+                <div class="toggle-form">
+                    Don't have an account? <a href="#" id="show-signup">Sign Up</a>
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signup-form" class="form-container" style="display: none;">
+                <h2 style="text-align: center; margin-top: 0; color: #333;">Create Account</h2>
+                <div class="form-group">
+                    <label for="signup-email">Email</label>
+                    <input type="email" id="signup-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" placeholder="Confirm your password">
+                </div>
+                <button id="signup-btn" class="btn">Create Account</button>
+                <div id="signup-message" class="message"></div>
+
+                <div class="toggle-form">
+                    Already have an account? <a href="#" id="show-login">Sign In</a>
+                </div>
+            </div>
+        </div>
+        <!-- Firebase SDK -->
+        <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+
+        <script>
+            // Firebase configuration - replace with your own config
+            const firebaseConfig = {
+                apiKey: "AIzaSyCoxQX7qvZAqoaRsXYIh9wL4l-DyJIcRnw",
+                authDomain: "collins-f0db0.firebaseapp.com",
+                projectId: "collins-f0db0",
+                storageBucket: "collins-f0db0.firebasestorage.app",
+                messagingSenderId: "377872195229",
+                appId: "1:377872195229:web:bd1996fb3056a7a1dafe74",
+                measurementId: "G-B648239YD7"
+            };
+
+            // Initialize Firebase
+            firebase.initializeApp(firebaseConfig);
+            const auth = firebase.auth();
+
+            // DOM elements
+            const welcomeModal = document.getElementById('welcome-modal');
+            const getStartedBtn = document.getElementById('get-started-btn');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+
+            const loginEmail = document.getElementById('login-email');
+            const loginPassword = document.getElementById('login-password');
+            const loginBtn = document.getElementById('login-btn');
+            const loginMessage = document.getElementById('login-message');
+
+            const signupEmail = document.getElementById('signup-email');
+            const signupPassword = document.getElementById('signup-password');
+            const confirmPassword = document.getElementById('confirm-password');
+            const signupBtn = document.getElementById('signup-btn');
+            const signupMessage = document.getElementById('signup-message');
+
+            const showSignupLink = document.getElementById('show-signup');
+            const showLoginLink = document.getElementById('show-login');
+
+            // Show welcome modal on page load
+            window.addEventListener('load', () => {
+                welcomeModal.classList.remove('hidden');
+            });
+
+            // Handle "Get Started" button click
+            getStartedBtn.addEventListener('click', () => {
+                welcomeModal.classList.add('hidden')
+                showLoginForm();
+            });
+
+
+            // Toggle between login and signup forms
+            showSignupLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                clearMessages();
+            });
+
+            showLoginLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                signupForm.style.display = 'none';
+                loginForm.style.display = 'block';
+                clearMessages();
+            });
+
+            // Clear error/success messages
+            function clearMessages() {
+                loginMessage.style.display = 'none';
+                signupMessage.style.display = 'none';
+                loginMessage.textContent = '';
+                signupMessage.textContent = '';
+                loginMessage.classList.remove('error', 'success');
+                signupMessage.classList.remove('error', 'success');
+            }
+
+            // Show message
+            function showMessage(element, message, isError = false) {
+                element.textContent = message;
+                element.style.display = 'block';
+                element.classList.remove('error', 'success');
+                element.classList.add(isError ? 'error' : 'success');
+            }
+
+            // Signup function
+            signupBtn.addEventListener('click', () => {
+                const email = signupEmail.value.trim();
+                const password = signupPassword.value.trim();
+                const confirmPass = confirmPassword.value.trim();
+
+                if (!email || !password || !confirmPass) {
+                    showMessage(signupMessage, 'Please fill in all fields', true);
+                    return;
+                }
+
+                if (password !== confirmPass) {
+                    showMessage(signupMessage, 'Passwords do not match', true);
+                    return;
+                }
+
+                if (password.length < 6) {
+                    showMessage(signupMessage, 'Password must be at least 6 characters', true);
+                    return;
+                }
+
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then(() => {
+                        showMessage(signupMessage, 'Account created successfully! You can now sign in.');
+                        // Clear form
+                        signupEmail.value = '';
+                        signupPassword.value = '';
+                        confirmPassword.value = '';
+
+                        // Switch to login form after successful signup
+                        setTimeout(() => {
+                            signupForm.style.display = 'none';
+                            loginForm.style.display = 'block';
+                            clearMessages();
+                        }, 2000);
+                    })
+                    .catch(error => {
+                        showMessage(signupMessage, error.message, true);
+                    });
+            });
+
+            // Login function
+            loginBtn.addEventListener('click', () => {
+                const email = loginEmail.value.trim();
+                const password = loginPassword.value.trim();
+
+                if (!email || !password) {
+                    showMessage(loginMessage, 'Please enter email and password', true);
+                    return;
+                }
+
+                auth.signInWithEmailAndPassword(email, password)
+                    .then(() => {
+                        // Redirect to index.html after successful login
+                        window.location.href = 'index.html';
+                    })
+                    .catch(error => {
+                        showMessage(loginMessage, error.message, true);
+                    });
+            });
+
+            // Check if user is already logged in
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    // If user is already logged in, redirect to index.html
+                    window.location.href = 'index.html';
+                }
+            });
+        </script>
+</body>
+
+</html>
